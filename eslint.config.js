@@ -14,7 +14,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   ...storybook.configs["flat/recommended"],
-  ...tailwind.configs["flat/recommended"],
+  tailwind.configs.recommended,
   {
     files: ["**/*.{js,ts,tsx}"],
     plugins: {
@@ -25,6 +25,11 @@ export default tseslint.config(
       globals: {
         ...globals.browser,
         ...globals.node,
+      },
+    },
+    settings: {
+      tailwindcss: {
+        cssConfigPath: "./src/index.css",
       },
     },
     rules: {
@@ -51,6 +56,12 @@ export default tseslint.config(
       // upgrade/regression issues rather than rewriting those flows.
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/immutability": "off",
+    },
+  },
+  {
+    files: ["src/components/ui/**/*.{ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
     },
   },
 );

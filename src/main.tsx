@@ -1,10 +1,13 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./pages/App.tsx";
-import "./index.css";
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from '@/pages/app'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import '@/index.css'
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+    <TooltipProvider delay={1000}>
+      <App />
+    </TooltipProvider>
+  </React.StrictMode>,
+)
