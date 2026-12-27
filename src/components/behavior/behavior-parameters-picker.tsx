@@ -1,5 +1,5 @@
 import { BehaviorBindingParametersSet } from '@zmkfirmware/zmk-studio-ts-client/behaviors'
-import { ParameterValuePicker } from '@/components/parameter-value-picker'
+import { ParameterValuePicker } from '@/components/parameter-value/parameter-value-picker'
 import { validateValue } from '@/utils/parameters'
 
 export interface BehaviorParametersPickerProps {

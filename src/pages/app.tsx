@@ -1,4 +1,4 @@
-import { AppHeader } from '@/components/app-header'
+import { AppHeader } from '@/components/app/app-header'
 
 import { create_rpc_connection } from '@zmkfirmware/zmk-studio-ts-client'
 import { call_rpc } from '@/utils/logging'
@@ -9,7 +9,7 @@ import {
   ConnectionContext,
 } from '@/context/connection-context'
 import { Dispatch, useCallback, useEffect, useState } from 'react'
-import { ConnectModal, TransportFactory } from '@/components/connect-modal'
+import { ConnectModal, TransportFactory } from '@/components/dialog-connect'
 
 import type { RpcTransport } from '@zmkfirmware/zmk-studio-ts-client/transport/index'
 import { connect as gatt_connect } from '@zmkfirmware/zmk-studio-ts-client/transport/gatt'
@@ -27,11 +27,11 @@ import { UndoRedoContext, useUndoRedo } from '@/context/undo-redo'
 import { pub, useSub } from '@/utils/use-pub-sub'
 import { LockState } from '@zmkfirmware/zmk-studio-ts-client/core'
 import { LockStateContext } from '@/context/lock-state-context'
-import { UnlockModal } from '@/components/unlock-modal'
+import { UnlockModal } from '@/components/dialog-unlock'
 import { valueAfter } from '@/utils/async'
-import { AppFooter } from '@/components/app-footer'
-import { AboutModal } from '@/components/about-modal'
-import { LicenseNoticeModal } from '@/components/license-notice-modal'
+import { AppFooter } from '@/components/app/app-footer'
+import { AboutModal } from '@/components/dialog-about'
+import { LicenseNoticeModal } from '@/components/dialog-license'
 
 declare global {
   interface Window {

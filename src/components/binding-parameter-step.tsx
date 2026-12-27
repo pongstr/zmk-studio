@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
 import type {
   BehaviorBindingParametersSet,
   BehaviorParameterValueDescription,
   GetBehaviorDetailsResponse,
 } from '@zmkfirmware/zmk-studio-ts-client/behaviors'
 import type { BehaviorBinding } from '@zmkfirmware/zmk-studio-ts-client/keymap'
-import { BehaviorParametersPicker } from '@/components/behavior-parameters-picker'
-import { validateValue } from '@/utils/parameters'
+import { useMemo, useState } from 'react'
+import { BehaviorParametersPicker } from '@/components/behavior/behavior-parameters-picker'
 import { Button } from '@/components/ui/button'
+import { validateValue } from '@/utils/parameters'
 
 export interface BindingParameterStepProps {
   behavior: GetBehaviorDetailsResponse

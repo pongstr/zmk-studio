@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-
-import { BehaviorParametersPicker } from '@/components/behavior-parameters-picker'
+import { BehaviorBindingPicker } from '@/components/behavior/behavior-binding-picker'
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
-  title: 'Behaviors/BehaviorParametersPicker',
-  component: BehaviorParametersPicker,
+  title: 'Behaviors/BehaviorBindingPicker',
+  component: BehaviorBindingPicker,
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/configure/story-layout
     layout: 'centered',
@@ -23,42 +22,28 @@ const meta = {
       { name: 'Base', id: 0 },
       { id: 1, name: 'Num' },
     ],
-    onParam1Changed: fn(),
-    onParam2Changed: fn(),
+    onBindingChanged: fn(),
   },
-} satisfies Meta<typeof BehaviorParametersPicker>
+} satisfies Meta<typeof BehaviorBindingPicker>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Example: Story = {
   args: {
-    metadata: [
+    binding: { behaviorId: 0, param1: 0, param2: 0 },
+    behaviors: [
       {
-        param1: [
-          { name: 'Const #1', constant: 1 },
-          { name: 'Const #2', constant: 2 },
+        id: 0,
+        displayName: 'Key Press',
+        metadata: [
+          {
+            param1: [
+              { name: 'Key', hidUsage: { consumerMax: 0, keyboardMax: 0 } },
+            ],
+            param2: [],
+          },
         ],
-        param2: [],
-      },
-    ],
-  },
-}
-
-export const SecondParamBasedOnFirst: Story = {
-  args: {
-    param1: 3,
-    metadata: [
-      {
-        param1: [
-          { name: 'Const #1', constant: 1 },
-          { name: 'Const #2', constant: 2 },
-        ],
-        param2: [],
-      },
-      {
-        param1: [{ name: 'Const #3', constant: 3 }],
-        param2: [{ name: 'Second Range', range: { min: 0, max: 4 } }],
       },
     ],
   },

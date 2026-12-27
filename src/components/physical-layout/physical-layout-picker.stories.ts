@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { LayerPicker } from '@/components/layer-picker'
+import { PhysicalLayoutPicker } from '@/components/physical-layout/physical-layout-picker'
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
-  title: 'keyboard/LayerPicker',
-  component: LayerPicker,
+  title: 'Keyboard/PhysicalLayoutPicker',
+  component: PhysicalLayoutPicker,
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/configure/story-layout
     layout: 'centered',
@@ -18,28 +18,35 @@ const meta = {
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
   args: {
-    onLayerClicked: fn(),
+    onPhysicalLayoutClicked: fn(),
   },
-} satisfies Meta<typeof LayerPicker>
+} satisfies Meta<typeof PhysicalLayoutPicker>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Named: Story = {
+export const Standard: Story = {
   args: {
-    layers: [
-      { id: 1, name: 'Base' },
-      { id: 2, name: 'Num' },
-      { id: 3, name: 'Nav' },
-      { id: 4, name: 'Symbol' },
+    layouts: [
+      {
+        name: 'ISO',
+        keys: [1, 2, 3].map((x) => ({
+          x: x * 100,
+          y: 0,
+          width: 100,
+          height: 100,
+        })),
+      },
+      {
+        name: 'ANSI',
+        keys: [1, 2, 3, 4].map((x) => ({
+          x: x * 100,
+          y: 0,
+          width: 100,
+          height: 100,
+        })),
+      },
     ],
-    selectedLayerIndex: 2,
-  },
-}
-
-export const NoNames: Story = {
-  args: {
-    layers: [{ id: 1 }, { id: 2 }, { id: 3 }],
-    selectedLayerIndex: 0,
+    selectedPhysicalLayoutIndex: 1,
   },
 }

@@ -1,5 +1,5 @@
-import { KeymapProps } from '@/components/keymap'
-import { Keyboard3D } from '@/components/keyboard-3d'
+import { KeymapProps } from '@/components/keymap/keymap'
+import { Keyboard3D } from '@/components/keyboard-3d/keyboard-3d'
 import { buildKeymapPositions } from '@/utils/keymap-positions'
 
 export const Keymap3D = ({

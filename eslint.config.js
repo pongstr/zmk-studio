@@ -1,14 +1,16 @@
 import js from "@eslint/js";
-import globals from "globals";
-import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 import storybook from "eslint-plugin-storybook";
 import tailwind from "eslint-plugin-tailwindcss";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+import { defineConfig } from 'eslint/config';
 
-export default tseslint.config(
+export default defineConfig(
   {
-    ignores: ["dist", "storybook-static", "src-tauri"],
+    ignores: [".storybook", "dist", "storybook-static", "src-tauri"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -18,7 +20,10 @@ export default tseslint.config(
   {
     files: ["**/*.{js,ts,tsx}"],
     plugins: {
+      storybook,
+      'react-hooks': reactHooks,
       "react-refresh": reactRefresh.plugin,
+      "simple-import-sort": simpleImportSort,
     },
     languageOptions: {
       ecmaVersion: 2020,
@@ -33,6 +38,7 @@ export default tseslint.config(
       },
     },
     rules: {
+      ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-unused-vars": [
         "error",
         {
@@ -49,6 +55,23 @@ export default tseslint.config(
         "warn",
         { allowConstantExport: true },
       ],
+      'simple-import-sort/exports': 'error',
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [
+            ['^\\u0000'],
+            ['^react', '^@?\\w'],
+            ['^(@|components)(/.*|$)'],
+            ['^\\.\\.(?!/?$)', '^\\.\\./?$'],
+            ['^\\./(?=.*/)(?!/?$)', '^\\.(?!/?$)', '^\\./?$'],
+            ['^.+\\.?(css)$'],
+          ],
+        },
+      ],
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+      'react/no-unstable-nested-components': ['error', { allowAsProps: true }],
       // Theme replaces Tailwind's default fontSize scale, so these utilities
       // are project-specific rather than unknown classes.
       "tailwindcss/no-custom-classname": "off",

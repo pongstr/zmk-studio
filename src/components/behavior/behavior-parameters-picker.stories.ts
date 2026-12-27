@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
-import { PhysicalLayoutPicker } from '@/components/physical-layout-picker'
+
+import { BehaviorParametersPicker } from '@/components/behavior/behavior-parameters-picker'
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
-  title: 'Keyboard/PhysicalLayoutPicker',
-  component: PhysicalLayoutPicker,
+  title: 'Behaviors/BehaviorParametersPicker',
+  component: BehaviorParametersPicker,
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/configure/story-layout
     layout: 'centered',
@@ -18,35 +19,47 @@ const meta = {
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
   args: {
-    onPhysicalLayoutClicked: fn(),
+    layers: [
+      { name: 'Base', id: 0 },
+      { id: 1, name: 'Num' },
+    ],
+    onParam1Changed: fn(),
+    onParam2Changed: fn(),
   },
-} satisfies Meta<typeof PhysicalLayoutPicker>
+} satisfies Meta<typeof BehaviorParametersPicker>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Standard: Story = {
+export const Example: Story = {
   args: {
-    layouts: [
+    metadata: [
       {
-        name: 'ISO',
-        keys: [1, 2, 3].map((x) => ({
-          x: x * 100,
-          y: 0,
-          width: 100,
-          height: 100,
-        })),
-      },
-      {
-        name: 'ANSI',
-        keys: [1, 2, 3, 4].map((x) => ({
-          x: x * 100,
-          y: 0,
-          width: 100,
-          height: 100,
-        })),
+        param1: [
+          { name: 'Const #1', constant: 1 },
+          { name: 'Const #2', constant: 2 },
+        ],
+        param2: [],
       },
     ],
-    selectedPhysicalLayoutIndex: 1,
+  },
+}
+
+export const SecondParamBasedOnFirst: Story = {
+  args: {
+    param1: 3,
+    metadata: [
+      {
+        param1: [
+          { name: 'Const #1', constant: 1 },
+          { name: 'Const #2', constant: 2 },
+        ],
+        param2: [],
+      },
+      {
+        param1: [{ name: 'Const #3', constant: 3 }],
+        param2: [{ name: 'Second Range', range: { min: 0, max: 4 } }],
+      },
+    ],
   },
 }

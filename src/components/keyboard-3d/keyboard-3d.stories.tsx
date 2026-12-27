@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { Keyboard3D, type Keyboard3DKey } from '@/components/keyboard-3d'
+import { Keyboard3D, type Keyboard3DKey } from '@/components/keyboard-3d/keyboard-3d'
 import { DEFAULT_TILT_PITCH, DEFAULT_TILT_YAW } from '@/utils/keyboard-3d-tilt'
 import { hidUsageLabelText } from '@/utils/key-labels'
 import { hid_usage_from_page_and_id } from '@/utils/hid-usages'

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { LayerBar } from '@/components/layer-bar'
+import { LayerBar } from '@/components/layer/layer-bar'
 import { STORY_LAYERS } from '@/utils/palette-story-fixtures'
 
 const meta = {

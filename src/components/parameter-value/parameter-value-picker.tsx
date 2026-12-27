@@ -1,5 +1,5 @@
 import { BehaviorParameterValueDescription } from '@zmkfirmware/zmk-studio-ts-client/behaviors'
-import { HidUsagePicker } from '@/components/hid-usage-picker'
+import { HidUsagePicker } from '@/components/hid/hid-usage-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {

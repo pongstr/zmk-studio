@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { fn } from 'storybook/test'
-import { BehaviorBindingPicker } from '@/components/behavior-binding-picker'
+import { AppHeader } from '@/components/app/app-header'
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
-  title: 'Behaviors/BehaviorBindingPicker',
-  component: BehaviorBindingPicker,
+  title: 'Application/AppHeader',
+  component: AppHeader,
   parameters: {
     // Optional parameter to center the component in the Canvas. More info: https://storybook.js.org/docs/configure/story-layout
     layout: 'centered',
@@ -17,34 +16,12 @@ const meta = {
     // backgroundColor: { control: 'color' },
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
-  args: {
-    layers: [
-      { name: 'Base', id: 0 },
-      { id: 1, name: 'Num' },
-    ],
-    onBindingChanged: fn(),
-  },
-} satisfies Meta<typeof BehaviorBindingPicker>
+  args: {},
+} satisfies Meta<typeof AppHeader>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Example: Story = {
-  args: {
-    binding: { behaviorId: 0, param1: 0, param2: 0 },
-    behaviors: [
-      {
-        id: 0,
-        displayName: 'Key Press',
-        metadata: [
-          {
-            param1: [
-              { name: 'Key', hidUsage: { consumerMax: 0, keyboardMax: 0 } },
-            ],
-            param2: [],
-          },
-        ],
-      },
-    ],
-  },
+export const Standard: Story = {
+  args: {},
 }

@@ -18,35 +18,14 @@ import React, {
   useMemo,
   useState,
 } from 'react'
-import { BehaviorBindingPicker } from '@/components/behavior-binding-picker'
-import { useLocalStorageState } from '@/utils/use-local-storage-state'
-import { ConnectionContext } from '@/context/connection-context'
-import { LockStateContext } from '@/context/lock-state-context'
-import { call_rpc } from '@/utils/logging'
-import { useConnectedDeviceData } from '@/utils/use-connected-device-data'
-import { UndoRedoContext } from '@/context/undo-redo'
+import { BehaviorBindingPicker } from '@/components/behavior/behavior-binding-picker'
 import { BindingParameterStep } from '@/components/binding-parameter-step'
-import { KeycodePalette } from '@/components/keycode-palette'
-import { Keymap as KeymapComp } from '@/components/keymap'
-import { Keymap3D } from '@/components/keymap-3d'
-import { LayerBar } from '@/components/layer-bar'
-import { nextKeyPosition } from '@/utils/keymap-positions'
-import { buildPaletteCatalog, type PaletteEntry } from '@/utils/keycode-catalog'
-import { deserializeLayoutZoom, LayoutZoom } from '@/components/physical-layout'
-import { PhysicalLayoutPicker } from '@/components/physical-layout-picker'
-import {
-  DEFAULT_KEYCAP_THEME,
-  KEYCAP_THEME_NAMES,
-  deserializeKeycapTheme,
-  formatKeycapThemeName,
-} from '@/utils/keycap-themes'
-import {
-  DEFAULT_TILT_PITCH,
-  DEFAULT_TILT_YAW,
-  deserializeTiltPitch,
-  deserializeTiltYaw,
-} from '@/utils/keyboard-3d-tilt'
-import { useKeyTester } from '@/utils/use-key-tester'
+import { KeycodePalette } from '@/components/keycode-palette/keycode-palette'
+import { Keymap as KeymapComp } from '@/components/keymap/keymap'
+import { Keymap3D } from '@/components/keymap/keymap-3d'
+import { LayerBar } from '@/components/layer/layer-bar'
+import { deserializeLayoutZoom, LayoutZoom } from '@/components/physical-layout/physical-layout'
+import { PhysicalLayoutPicker } from '@/components/physical-layout/physical-layout-picker'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -55,6 +34,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { ConnectionContext } from '@/context/connection-context'
+import { LockStateContext } from '@/context/lock-state-context'
+import { UndoRedoContext } from '@/context/undo-redo'
+import {
+  DEFAULT_TILT_PITCH,
+  DEFAULT_TILT_YAW,
+  deserializeTiltPitch,
+  deserializeTiltYaw,
+} from '@/utils/keyboard-3d-tilt'
+import {
+  DEFAULT_KEYCAP_THEME,
+  deserializeKeycapTheme,
+  formatKeycapThemeName,
+  KEYCAP_THEME_NAMES,
+} from '@/utils/keycap-themes'
+import { buildPaletteCatalog, type PaletteEntry } from '@/utils/keycode-catalog'
+import { nextKeyPosition } from '@/utils/keymap-positions'
+import { call_rpc } from '@/utils/logging'
+import { useConnectedDeviceData } from '@/utils/use-connected-device-data'
+import { useKeyTester } from '@/utils/use-key-tester'
+import { useLocalStorageState } from '@/utils/use-local-storage-state'
 
 type KeymapView = '2d' | '3d'
 

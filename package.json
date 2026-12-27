@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "generate-data": "node scripts/generate-release-data.js",
-    "dev": "npm run generate-data && vite",
-    "build": "npm run generate-data && tsc && vite build",
+    "dev": "pnpm run generate-data && vite",
+    "build": "pnpm run generate-data && tsc && vite build",
     "lint": "eslint ./src .storybook --max-warnings 0",
     "format": "prettier --write ./src",
     "preview": "npm run build && vite preview",
@@ -52,6 +52,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-storybook": "^11.1.0",
     "eslint-plugin-tailwindcss": "^4.4.0",
     "globals": "^17.15.1",
@@ -63,5 +64,6 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.6"
-  }
+  },
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }

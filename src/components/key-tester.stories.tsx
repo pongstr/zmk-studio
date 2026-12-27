@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { PhysicalLayout, type KeyPosition } from '@/components/physical-layout'
-import { Keyboard3D, type Keyboard3DKey } from '@/components/keyboard-3d'
-import { HidUsageLabel } from '@/components/hid-usage-label'
+import { PhysicalLayout, type KeyPosition } from '@/components/physical-layout/physical-layout'
+import { Keyboard3D, type Keyboard3DKey } from '@/components/keyboard-3d/keyboard-3d'
+import { HidUsageLabel } from '@/components/hid/hid-usage-label'
 import { hidUsageLabelText } from '@/utils/key-labels'
 import { hid_usage_from_page_and_id } from '@/utils/hid-usages'
 import {

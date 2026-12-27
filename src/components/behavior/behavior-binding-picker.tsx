@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
-
 import {
-  GetBehaviorDetailsResponse,
   BehaviorBindingParametersSet,
+  GetBehaviorDetailsResponse,
 } from '@zmkfirmware/zmk-studio-ts-client/behaviors'
 import { BehaviorBinding } from '@zmkfirmware/zmk-studio-ts-client/keymap'
-import { BehaviorParametersPicker } from '@/components/behavior-parameters-picker'
-import { validateValue } from '@/utils/parameters'
+import { useEffect, useMemo, useState } from 'react'
+import { BehaviorParametersPicker } from '@/components/behavior/behavior-parameters-picker'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -15,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { validateValue } from '@/utils/parameters'
 
 export interface BehaviorBindingPickerProps {
   binding: BehaviorBinding

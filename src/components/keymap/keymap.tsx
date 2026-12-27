@@ -7,8 +7,8 @@ import type { GetBehaviorDetailsResponse } from '@zmkfirmware/zmk-studio-ts-clie
 import {
   LayoutZoom,
   PhysicalLayout as PhysicalLayoutComp,
-} from '@/components/physical-layout'
-import { HidUsageLabel } from '@/components/hid-usage-label'
+} from '@/components/physical-layout/physical-layout'
+import { HidUsageLabel } from '@/components/hid/hid-usage-label'
 import {
   buildKeymapPositions,
   type KeymapKeyPosition,

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { useState } from 'react'
-import { PhysicalLayout } from '@/components/physical-layout'
-import { HidUsageLabel } from '@/components/hid-usage-label'
+import { PhysicalLayout } from '@/components/physical-layout/physical-layout'
+import { HidUsageLabel } from '@/components/hid/hid-usage-label'
 import { hid_usage_from_page_and_id } from '@/utils/hid-usages'
 import {
   DEFAULT_KEYCAP_THEME,

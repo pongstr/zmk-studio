@@ -1,4 +1,4 @@
-import { PhysicalLayout, type KeyPosition } from '@/components/physical-layout'
+import { PhysicalLayout, type KeyPosition } from '@/components/physical-layout/physical-layout'
 import { useCallback } from 'react'
 import { Label } from '@/components/ui/label'
 import {

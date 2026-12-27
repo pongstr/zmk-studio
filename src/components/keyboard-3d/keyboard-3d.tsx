@@ -6,7 +6,7 @@ import {
 } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { LayoutZoom } from '@/components/physical-layout'
+import { LayoutZoom } from '@/components/physical-layout/physical-layout'
 import { layoutBounds, type LayoutKeyGeometry } from '@/utils/layout-bounds'
 import {
   CASE_CORNER_RADIUS,
@@ -18,7 +18,7 @@ import {
   buildKeyboardCases,
   createCaseGeometry,
 } from '@/utils/keyboard-case'
-import { Key3D } from '@/components/key-3d'
+import { Key3D } from '@/components/keyboard-3d/key-3d'
 import {
   DEFAULT_KEYCAP_THEME,
   getKeycapTheme,
