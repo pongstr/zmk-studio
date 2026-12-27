@@ -6,10 +6,15 @@ import {
   useState,
 } from "react";
 import { Key } from "./Key";
+import type { KeycapTheme } from "./keycapThemes";
+import type { KeyTestState } from "./keyTester";
 
 export type KeyPosition = PropsWithChildren<{
   id: string;
   header?: string;
+  hidUsage?: number;
+  behaviorName?: string;
+  testState?: KeyTestState;
   width: number;
   height: number;
   x: number;
@@ -34,6 +39,7 @@ interface PhysicalLayoutProps {
   oneU?: number;
   hoverZoom?: boolean;
   zoom?: LayoutZoom;
+  theme?: KeycapTheme | string;
   onPositionClicked?: (position: number) => void;
 }
 
@@ -78,6 +84,7 @@ export const PhysicalLayout = ({
   positions,
   selectedPosition,
   oneU = 48,
+  theme,
   onPositionClicked,
   ...props
 }: PhysicalLayoutProps) => {
@@ -130,11 +137,15 @@ export const PhysicalLayout = ({
     <div className="absolute hover:z-10" style={scalePosition(p, oneU)}>
       <div
         key={p.id}
-        onClick={() => onPositionClicked?.(idx)}
+        onClick={(event) => {
+          event.stopPropagation();
+          onPositionClicked?.(idx);
+        }}
       >
         <Key
           oneU={oneU}
           selected={idx === selectedPosition}
+          theme={theme}
           {...p}
         />
       </div>

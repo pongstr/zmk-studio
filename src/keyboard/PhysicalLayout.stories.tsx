@@ -1,8 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "@storybook/test";
+import { useState } from "react";
 import { PhysicalLayout } from "./PhysicalLayout";
 import { HidUsageLabel } from "./HidUsageLabel";
 import { hid_usage_from_page_and_id } from "../hid-usages";
+import {
+  DEFAULT_KEYCAP_THEME,
+  KEYCAP_THEME_NAMES,
+  formatKeycapThemeName,
+} from "./keycapThemes";
 
 // More on how to set up stories at: https://storybook.js.org/docs/writing-stories#default-export
 const meta = {
@@ -33,153 +39,112 @@ const LOWER = [
   229,
 ];
 
+function hidPosition(
+  usageId: number,
+  x: number,
+  y: number,
+  width = 1,
+  height = 1,
+) {
+  const hidUsage = hid_usage_from_page_and_id(7, usageId);
+  return {
+    width,
+    height,
+    x,
+    y,
+    header: "Key Press",
+    hidUsage,
+    children: [<HidUsageLabel hid_usage={hidUsage} />],
+  };
+}
+
 const MINIVAN_POSITIONS = [
-  ...TOP.map((k, i) => ({
-    width: 1,
-    height: 1,
-    x: i,
-    y: 0,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, k)} />],
-  })),
+  ...TOP.map((k, i) => hidPosition(k, i, 0)),
+  hidPosition(42, TOP.length, 0, 1.75),
+  hidPosition(43, 0, 1, 1.25),
+  ...MIDDLE.map((k, i) => hidPosition(k, i + 1.25, 1)),
+  hidPosition(40, MIDDLE.length + 1.25, 1, 1.5),
+  hidPosition(225, 0, 2, 1.75),
+  ...LOWER.map((k, i) => hidPosition(k, i + 1.75, 2)),
+  hidPosition(224, 0, 3, 1.25),
+  hidPosition(227, 1.25, 3, 1.5),
+  hidPosition(226, 2.75, 3, 1.25),
   {
-    x: TOP.length,
-    y: 0,
-    width: 1.75,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 42)} />],
-  },
-  {
-    x: 0,
-    y: 1,
-    width: 1.25,
-    height: 1,
-    header: "Key Press",
-    children: [<span>Tab</span>],
-  },
-  ...MIDDLE.map((k, i) => ({
-    x: i + 1.25,
-    y: 1,
-    width: 1,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, k)} />],
-  })),
-  {
-    x: MIDDLE.length + 1.25,
-    y: 1,
-    width: 1.5,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 40)} />],
-  },
-  {
-    x: 0,
-    y: 2,
-    width: 1.75,
-    height: 1,
-    header: "Key Press",
-    children: [
-      <HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 225)} />,
-    ],
-  },
-  ...LOWER.map((k, i) => ({
-    x: i + 1.75,
-    y: 2,
-    width: 1,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, k)} />],
-  })),
-  {
-    x: 0,
-    y: 3,
-    width: 1.25,
-    height: 1,
-    header: "Key Press",
-    children: [
-      <HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 224)} />,
-    ],
-  },
-  {
-    x: 1.25,
-    y: 3,
-    width: 1.5,
-    height: 1,
-    header: "Key Press",
-    children: [
-      <HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 227)} />,
-    ],
-  },
-  {
-    x: 2.75,
-    y: 3,
-    width: 1.25,
-    height: 1,
-    header: "Key Press",
-    children: [
-      <HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 226)} />,
-    ],
-  },
-  {
-    x: 4,
-    y: 3,
-    width: 2.25,
-    height: 1,
-    header: "Key Press",
+    ...hidPosition(44, 4, 3, 2.25),
     children: [<span></span>],
   },
   {
-    x: 6.25,
-    y: 3,
-    width: 2,
-    height: 1,
-    header: "Key Press",
+    ...hidPosition(44, 6.25, 3, 2),
     children: [<span></span>],
   },
-  {
-    x: 8.25,
-    y: 3,
-    width: 1.5,
-    height: 1,
-    header: "Key Press",
-    children: [
-      <HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 230)} />,
-    ],
-  },
-  {
-    x: 9.75,
-    y: 3,
-    width: 1,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 80)} />],
-  },
-  {
-    x: 10.75,
-    y: 3,
-    width: 1,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 81)} />],
-  },
-  {
-    x: 11.75,
-    y: 3,
-    width: 1,
-    height: 1,
-    header: "Key Press",
-    children: [<HidUsageLabel hid_usage={hid_usage_from_page_and_id(7, 79)} />],
-  },
+  hidPosition(230, 8.25, 3, 1.5),
+  hidPosition(80, 9.75, 3),
+  hidPosition(81, 10.75, 3),
+  hidPosition(79, 11.75, 3),
 ];
 const POSITIONS = MINIVAN_POSITIONS.map((k, i) => ({ ...k, id: `base-${i}` }));
+
+function InteractivePhysicalLayout({
+  initialTheme = DEFAULT_KEYCAP_THEME,
+}: {
+  initialTheme?: string;
+}) {
+  const [selectedPosition, setSelectedPosition] = useState<number | undefined>(
+    undefined,
+  );
+  const [theme, setTheme] = useState(initialTheme);
+
+  return (
+    <div
+      className="relative grid min-h-screen items-center justify-center"
+      onClick={() => setSelectedPosition(undefined)}
+    >
+      <div
+        className="absolute right-2 top-2"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <select
+          className="h-8 rounded px-2"
+          value={theme}
+          onChange={(event) => setTheme(event.target.value)}
+        >
+          {KEYCAP_THEME_NAMES.map((name) => (
+            <option key={name} value={name}>
+              {formatKeycapThemeName(name)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <PhysicalLayout
+        positions={POSITIONS}
+        hoverZoom={true}
+        theme={theme}
+        selectedPosition={selectedPosition}
+        onPositionClicked={(position) => {
+          setSelectedPosition((current) =>
+            current === position ? undefined : position,
+          );
+        }}
+      />
+    </div>
+  );
+}
 
 export const Minivan: Story = {
   args: {
     positions: POSITIONS,
     hoverZoom: true,
+    theme: DEFAULT_KEYCAP_THEME,
   },
+};
+
+export const Interactive: Story = {
+  args: {
+    positions: POSITIONS,
+    hoverZoom: true,
+    theme: DEFAULT_KEYCAP_THEME,
+  },
+  render: () => <InteractivePhysicalLayout />,
 };
 
 export const MiniMinivan: Story = {

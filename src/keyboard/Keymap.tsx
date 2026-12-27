@@ -9,6 +9,12 @@ import {
   PhysicalLayout as PhysicalLayoutComp,
 } from "./PhysicalLayout";
 import { HidUsageLabel } from "./HidUsageLabel";
+import {
+  buildKeymapPositions,
+  type KeymapKeyPosition,
+} from "./keymapPositions";
+import type { KeycapTheme } from "./keycapThemes";
+import type { KeyTestState } from "./keyTester";
 
 type BehaviorMap = Record<number, GetBehaviorDetailsResponse>;
 
@@ -20,6 +26,13 @@ export interface KeymapProps {
   selectedLayerIndex: number;
   selectedKeyPosition: number | undefined;
   onKeyPositionClicked: (keyPosition: number) => void;
+  onBackgroundClicked?: () => void;
+  theme?: KeycapTheme | string;
+  tiltPitch?: number;
+  tiltYaw?: number;
+  onTiltChange?: (pitch: number, yaw: number) => void;
+  onResetTilt?: () => void;
+  getKeyTestState?: (position: KeymapKeyPosition) => KeyTestState;
 }
 
 export const Keymap = ({
@@ -30,52 +43,38 @@ export const Keymap = ({
   selectedLayerIndex,
   selectedKeyPosition,
   onKeyPositionClicked,
+  theme,
+  getKeyTestState,
 }: KeymapProps) => {
   if (!keymap.layers[selectedLayerIndex]) {
     return <></>;
   }
 
-  const positions = layout.keys.map((k, i) => {
-    if (i >= keymap.layers[selectedLayerIndex].bindings.length) {
-      return {
-        id: `${keymap.layers[selectedLayerIndex].id}-${i}`,
-        header: "Unknown",
-        x: k.x / 100.0,
-        y: k.y / 100.0,
-        width: k.width / 100,
-        height: k.height / 100.0,
-        children: <span></span>,
-      };
-    }
-
-    return {
-      id: `${keymap.layers[selectedLayerIndex].id}-${i}`,
-      header:
-        behaviors[keymap.layers[selectedLayerIndex].bindings[i].behaviorId]
-          ?.displayName || "Unknown",
-      x: k.x / 100.0,
-      y: k.y / 100.0,
-      width: k.width / 100,
-      height: k.height / 100.0,
-      r: (k.r || 0) / 100.0,
-      rx: (k.rx || 0) / 100.0,
-      ry: (k.ry || 0) / 100.0,
-      children: (
-        <HidUsageLabel
-          hid_usage={keymap.layers[selectedLayerIndex].bindings[i].param1}
-        />
+  const positions = buildKeymapPositions(
+    layout,
+    keymap,
+    behaviors,
+    selectedLayerIndex,
+  ).map((position) => ({
+    ...position,
+    testState: getKeyTestState?.(position),
+    children:
+      typeof position.hidUsage === "number" ? (
+        <HidUsageLabel hid_usage={position.hidUsage} />
+      ) : (
+        <span></span>
       ),
-    };
-  });
+  }));
 
   return (
     <PhysicalLayoutComp
       positions={positions}
       oneU={48}
-      hoverZoom={true}
+      hoverZoom={!getKeyTestState}
       zoom={scale}
       selectedPosition={selectedKeyPosition}
       onPositionClicked={onKeyPositionClicked}
+      theme={theme}
     />
   );
 };

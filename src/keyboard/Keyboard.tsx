@@ -1,3 +1,15 @@
+import { Request } from "@zmkfirmware/zmk-studio-ts-client";
+import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-client/behaviors";
+import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
+import {
+  BehaviorBinding,
+  Keymap,
+  Layer,
+  PhysicalLayout,
+  SetLayerBindingResponse,
+  SetLayerPropsResponse,
+} from "@zmkfirmware/zmk-studio-ts-client/keymap";
+import { produce } from "immer";
 import React, {
   SetStateAction,
   useCallback,
@@ -6,37 +18,50 @@ import React, {
   useMemo,
   useState,
 } from "react";
-
-import { Request } from "@zmkfirmware/zmk-studio-ts-client";
-import { call_rpc } from "../rpc/logging";
-import {
-  PhysicalLayout,
-  Keymap,
-  SetLayerBindingResponse,
-  SetLayerPropsResponse,
-  BehaviorBinding,
-  Layer,
-} from "@zmkfirmware/zmk-studio-ts-client/keymap";
-import type { GetBehaviorDetailsResponse } from "@zmkfirmware/zmk-studio-ts-client/behaviors";
-
-import { LayerPicker } from "./LayerPicker";
-import { PhysicalLayoutPicker } from "./PhysicalLayoutPicker";
-import { Keymap as KeymapComp } from "./Keymap";
-import { useConnectedDeviceData } from "../rpc/useConnectedDeviceData";
-import { ConnectionContext } from "../rpc/ConnectionContext";
-import { UndoRedoContext } from "../undoRedo";
 import { BehaviorBindingPicker } from "../behaviors/BehaviorBindingPicker";
-import { produce } from "immer";
-import { LockStateContext } from "../rpc/LockStateContext";
-import { LockState } from "@zmkfirmware/zmk-studio-ts-client/core";
-import { deserializeLayoutZoom, LayoutZoom } from "./PhysicalLayout";
 import { useLocalStorageState } from "../misc/useLocalStorageState";
+import { ConnectionContext } from "../rpc/ConnectionContext";
+import { LockStateContext } from "../rpc/LockStateContext";
+import { call_rpc } from "../rpc/logging";
+import { useConnectedDeviceData } from "../rpc/useConnectedDeviceData";
+import { UndoRedoContext } from "../undoRedo";
+import { BindingParameterStep } from "./BindingParameterStep";
+import { KeycodePalette } from "./KeycodePalette";
+import { Keymap as KeymapComp } from "./Keymap";
+import { Keymap3D } from "./Keymap3D";
+import { LayerBar } from "./LayerBar";
+import { nextKeyPosition } from "./keymapPositions";
+import {
+  buildPaletteCatalog,
+  type PaletteEntry,
+} from "./keycodeCatalog";
+import { deserializeLayoutZoom, LayoutZoom } from "./PhysicalLayout";
+import { PhysicalLayoutPicker } from "./PhysicalLayoutPicker";
+import {
+  DEFAULT_KEYCAP_THEME,
+  KEYCAP_THEME_NAMES,
+  deserializeKeycapTheme,
+  formatKeycapThemeName,
+} from "./keycapThemes";
+import {
+  DEFAULT_TILT_PITCH,
+  DEFAULT_TILT_YAW,
+  deserializeTiltPitch,
+  deserializeTiltYaw,
+} from "./keyboard3dTilt";
+import { useKeyTester } from "./useKeyTester";
+
+type KeymapView = "2d" | "3d";
+
+function deserializeKeymapView(value: string): KeymapView {
+  return value === "2d" ? "2d" : "3d";
+}
 
 type BehaviorMap = Record<number, GetBehaviorDetailsResponse>;
 
 function useBehaviors(): BehaviorMap {
-  let connection = useContext(ConnectionContext);
-  let lockState = useContext(LockStateContext);
+  const connection = useContext(ConnectionContext);
+  const lockState = useContext(LockStateContext);
 
   const [behaviors, setBehaviors] = useState<BehaviorMap>({});
 
@@ -56,25 +81,28 @@ function useBehaviors(): BehaviorMap {
         return;
       }
 
-      let get_behaviors: Request = {
+      const get_behaviors: Request = {
         behaviors: { listAllBehaviors: true },
         requestId: 0,
       };
 
-      let behavior_list = await call_rpc(connection.conn, get_behaviors);
+      const behavior_list = await call_rpc(connection.conn, get_behaviors);
+
       if (!ignore) {
-        let behavior_map: BehaviorMap = {};
-        for (let behaviorId of behavior_list.behaviors?.listAllBehaviors
+        const behavior_map: BehaviorMap = {};
+
+        for (const behaviorId of behavior_list.behaviors?.listAllBehaviors
           ?.behaviors || []) {
           if (ignore) {
             break;
           }
-          let details_req = {
+          const details_req = {
             behaviors: { getBehaviorDetails: { behaviorId } },
             requestId: 0,
           };
-          let behavior_details = await call_rpc(connection.conn, details_req);
-          let dets: GetBehaviorDetailsResponse | undefined =
+
+          const behavior_details = await call_rpc(connection.conn, details_req);
+          const dets: GetBehaviorDetailsResponse | undefined =
             behavior_details?.behaviors?.getBehaviorDetails;
 
           if (dets) {
@@ -103,13 +131,13 @@ function useLayouts(): [
   PhysicalLayout[] | undefined,
   React.Dispatch<SetStateAction<PhysicalLayout[] | undefined>>,
   number,
-  React.Dispatch<SetStateAction<number>>
+  React.Dispatch<SetStateAction<number>>,
 ] {
-  let connection = useContext(ConnectionContext);
-  let lockState = useContext(LockStateContext);
+  const connection = useContext(ConnectionContext);
+  const lockState = useContext(LockStateContext);
 
   const [layouts, setLayouts] = useState<PhysicalLayout[] | undefined>(
-    undefined
+    undefined,
   );
   const [selectedPhysicalLayoutIndex, setSelectedPhysicalLayoutIndex] =
     useState<number>(0);
@@ -130,14 +158,14 @@ function useLayouts(): [
         return;
       }
 
-      let response = await call_rpc(connection.conn, {
+      const response = await call_rpc(connection.conn, {
         keymap: { getPhysicalLayouts: true },
       });
 
       if (!ignore) {
         setLayouts(response?.keymap?.getPhysicalLayouts?.layouts);
         setSelectedPhysicalLayoutIndex(
-          response?.keymap?.getPhysicalLayouts?.activeLayoutIndex || 0
+          response?.keymap?.getPhysicalLayouts?.activeLayoutIndex || 0,
         );
       }
     }
@@ -171,17 +199,69 @@ export default function Keyboard() {
       console.log("Got the keymap!");
       return keymap?.keymap?.getKeymap;
     },
-    true
+    true,
   );
 
-  const [keymapScale, setKeymapScale] = useLocalStorageState<LayoutZoom>("keymapScale", "auto", {
-    deserialize: deserializeLayoutZoom,
-  });
+  const [keymapScale, setKeymapScale] = useLocalStorageState<LayoutZoom>(
+    "keymapScale",
+    "auto",
+    {
+      deserialize: deserializeLayoutZoom,
+    },
+  );
+  const [keymapScale3d, setKeymapScale3d] = useLocalStorageState<LayoutZoom>(
+    "keymapScale3d",
+    0.75,
+    {
+      deserialize: deserializeLayoutZoom,
+    },
+  );
+  const [keymapView, setKeymapView] = useLocalStorageState<KeymapView>(
+    "keymapView",
+    "3d",
+    { deserialize: deserializeKeymapView },
+  );
+  const [keycapTheme, setKeycapTheme] = useLocalStorageState<string>(
+    "keycapTheme",
+    DEFAULT_KEYCAP_THEME,
+    { deserialize: deserializeKeycapTheme },
+  );
+  const [tiltPitch, setTiltPitch] = useLocalStorageState<number>(
+    "keymapTiltPitch",
+    DEFAULT_TILT_PITCH,
+    { deserialize: deserializeTiltPitch },
+  );
+  const [tiltYaw, setTiltYaw] = useLocalStorageState<number>(
+    "keymapTiltYaw",
+    DEFAULT_TILT_YAW,
+    { deserialize: deserializeTiltYaw },
+  );
 
   const [selectedLayerIndex, setSelectedLayerIndex] = useState<number>(0);
   const [selectedKeyPosition, setSelectedKeyPosition] = useState<
     number | undefined
   >(undefined);
+  const [keyTesterActive, setKeyTesterActive] = useState(false);
+  const {
+    reset: resetKeyTester,
+    lastKeyLabel,
+    testedCount,
+    stateForPosition,
+  } = useKeyTester(keyTesterActive);
+
+  const [pendingBehavior, setPendingBehavior] = useState<
+    GetBehaviorDetailsResponse | undefined
+  >(undefined);
+
+  const handleKeyPositionClicked = useCallback((position: number) => {
+    setSelectedKeyPosition(position);
+    setPendingBehavior(undefined);
+  }, []);
+
+  const clearSelectedKeyPosition = useCallback(() => {
+    setSelectedKeyPosition(undefined);
+    setPendingBehavior(undefined);
+  }, []);
   const behaviors = useBehaviors();
 
   const conn = useContext(ConnectionContext);
@@ -190,7 +270,22 @@ export default function Keyboard() {
   useEffect(() => {
     setSelectedLayerIndex(0);
     setSelectedKeyPosition(undefined);
+    setPendingBehavior(undefined);
+    setKeyTesterActive(false);
   }, [conn]);
+
+  useEffect(() => {
+    if (keyTesterActive) {
+      setSelectedKeyPosition(undefined);
+      setPendingBehavior(undefined);
+      resetKeyTester();
+    }
+  }, [
+    resetKeyTester,
+    keyTesterActive,
+    selectedLayerIndex,
+    selectedPhysicalLayoutIndex,
+  ]);
 
   useEffect(() => {
     async function performSetRequest() {
@@ -208,7 +303,7 @@ export default function Keyboard() {
       } else {
         console.error(
           "Failed to set the active physical layout err:",
-          resp?.keymap?.setActivePhysicalLayout?.err
+          resp?.keymap?.setActivePhysicalLayout?.err,
         );
       }
     }
@@ -227,23 +322,21 @@ export default function Keyboard() {
         };
       });
     },
-    [undoRedo, selectedPhysicalLayoutIndex]
+    [undoRedo, selectedPhysicalLayoutIndex],
   );
 
   let doUpdateBinding = useCallback(
-    (binding: BehaviorBinding) => {
-      if (!keymap || selectedKeyPosition === undefined) {
-        console.error(
-          "Can't update binding without a selected key position and loaded keymap"
-        );
-        return;
+    async (keyPosition: number, binding: BehaviorBinding): Promise<boolean> => {
+      if (!keymap) {
+        console.error("Can't update binding without a loaded keymap");
+        return false;
       }
 
       const layer = selectedLayerIndex;
       const layerId = keymap.layers[layer].id;
-      const keyPosition = selectedKeyPosition;
       const oldBinding = keymap.layers[layer].bindings[keyPosition];
-      undoRedo?.(async () => {
+      let updated = false;
+      await undoRedo?.(async () => {
         if (!conn.conn) {
           throw new Error("Not connected");
         }
@@ -256,10 +349,11 @@ export default function Keyboard() {
           resp.keymap?.setLayerBinding ===
           SetLayerBindingResponse.SET_LAYER_BINDING_RESP_OK
         ) {
+          updated = true;
           setKeymap(
             produce((draft: any) => {
               draft.layers[layer].bindings[keyPosition] = binding;
-            })
+            }),
           );
         } else {
           console.error("Failed to set binding", resp.keymap?.setLayerBinding);
@@ -282,23 +376,96 @@ export default function Keyboard() {
             setKeymap(
               produce((draft: any) => {
                 draft.layers[layer].bindings[keyPosition] = oldBinding;
-              })
+              }),
             );
           } else {
           }
         };
       });
+      return updated;
     },
-    [conn, keymap, undoRedo, selectedLayerIndex, selectedKeyPosition]
+    [conn, keymap, undoRedo, selectedLayerIndex],
   );
 
-  let selectedBinding = useMemo(() => {
-    if (keymap == null || selectedKeyPosition == null || !keymap.layers[selectedLayerIndex]) {
+  const layerOptions = useMemo(
+    () =>
+      keymap?.layers.map(({ id, name }, li) => ({
+        id,
+        name: name || li.toLocaleString(),
+      })) ?? [],
+    [keymap],
+  );
+
+  const paletteCatalog = useMemo(
+    () => buildPaletteCatalog(Object.values(behaviors), layerOptions),
+    [behaviors, layerOptions],
+  );
+
+  const assignBinding = useCallback(
+    async (binding: BehaviorBinding) => {
+      if (selectedKeyPosition === undefined || !layouts) {
+        return;
+      }
+
+      const keyPosition = selectedKeyPosition;
+      const updated = await doUpdateBinding(keyPosition, binding);
+      if (!updated) {
+        return;
+      }
+
+      setPendingBehavior(undefined);
+      setSelectedKeyPosition(
+        nextKeyPosition(layouts[selectedPhysicalLayoutIndex], keyPosition),
+      );
+    },
+    [
+      doUpdateBinding,
+      layouts,
+      selectedKeyPosition,
+      selectedPhysicalLayoutIndex,
+    ],
+  );
+
+  const handlePaletteSelect = useCallback(
+    (entry: PaletteEntry) => {
+      if (selectedKeyPosition === undefined) {
+        return;
+      }
+
+      if (entry.binding) {
+        void assignBinding(entry.binding);
+        return;
+      }
+
+      if (entry.behavior) {
+        setPendingBehavior(entry.behavior);
+      }
+    },
+    [assignBinding, selectedKeyPosition],
+  );
+
+  const selectedBinding = useMemo(() => {
+    if (
+      keymap == null ||
+      selectedKeyPosition == null ||
+      !keymap.layers[selectedLayerIndex]
+    ) {
       return null;
     }
 
     return keymap.layers[selectedLayerIndex].bindings[selectedKeyPosition];
   }, [keymap, selectedLayerIndex, selectedKeyPosition]);
+
+  const handleBindingPickerChanged = useCallback(
+    (binding: BehaviorBinding) => {
+      if (selectedKeyPosition === undefined) {
+        return;
+      }
+
+      void doUpdateBinding(selectedKeyPosition, binding);
+    },
+    [doUpdateBinding, selectedKeyPosition],
+  );
 
   const moveLayer = useCallback(
     (start: number, end: number) => {
@@ -324,7 +491,7 @@ export default function Keyboard() {
         return () => doMove(end, start);
       });
     },
-    [undoRedo]
+    [undoRedo],
   );
 
   const addLayer = useCallback(() => {
@@ -341,7 +508,7 @@ export default function Keyboard() {
           produce((draft: any) => {
             draft.layers.push(resp.keymap!.addLayer!.ok!.layer);
             draft.availableLayers--;
-          })
+          }),
         );
 
         setSelectedLayerIndex(newSelection);
@@ -368,12 +535,12 @@ export default function Keyboard() {
           produce((draft: any) => {
             draft.layers.splice(layerIndex, 1);
             draft.availableLayers++;
-          })
+          }),
         );
       } else {
         console.error("Remove error", resp.keymap?.removeLayer?.err);
         throw new Error(
-          "Failed to remove layer:" + resp.keymap?.removeLayer?.err
+          "Failed to remove layer:" + resp.keymap?.removeLayer?.err,
         );
       }
     }
@@ -402,12 +569,12 @@ export default function Keyboard() {
           produce((draft: any) => {
             draft.layers.splice(layerIndex, 1);
             draft.availableLayers++;
-          })
+          }),
         );
       } else {
         console.error("Remove error", resp.keymap?.removeLayer?.err);
         throw new Error(
-          "Failed to remove layer:" + resp.keymap?.removeLayer?.err
+          "Failed to remove layer:" + resp.keymap?.removeLayer?.err,
         );
       }
     }
@@ -427,13 +594,13 @@ export default function Keyboard() {
           produce((draft: any) => {
             draft.layers.splice(atIndex, 0, resp!.keymap!.restoreLayer!.ok);
             draft.availableLayers--;
-          })
+          }),
         );
         setSelectedLayerIndex(atIndex);
       } else {
         console.error("Remove error", resp.keymap?.restoreLayer?.err);
         throw new Error(
-          "Failed to restore layer:" + resp.keymap?.restoreLayer?.err
+          "Failed to restore layer:" + resp.keymap?.restoreLayer?.err,
         );
       }
     }
@@ -468,14 +635,14 @@ export default function Keyboard() {
           setKeymap(
             produce((draft: any) => {
               const layer_index = draft.layers.findIndex(
-                (l: Layer) => l.id == layerId
+                (l: Layer) => l.id == layerId,
               );
               draft.layers[layer_index].name = name;
-            })
+            }),
           );
         } else {
           throw new Error(
-            "Failed to change layer name:" + resp.keymap?.setLayerProps
+            "Failed to change layer name:" + resp.keymap?.setLayerProps,
           );
         }
       }
@@ -487,7 +654,7 @@ export default function Keyboard() {
         };
       });
     },
-    [conn, undoRedo, keymap]
+    [conn, undoRedo, keymap],
   );
 
   useEffect(() => {
@@ -501,7 +668,7 @@ export default function Keyboard() {
   }, [keymap, selectedLayerIndex]);
 
   return (
-    <div className="grid grid-cols-[auto_1fr] grid-rows-[1fr_minmax(10em,auto)] bg-base-300 max-w-full min-w-0 min-h-0">
+    <div className="grid h-full min-h-0 min-w-0 max-w-full grid-cols-[auto_1fr] grid-rows-[1fr_minmax(16rem,38%)] bg-base-300">
       <div className="p-2 flex flex-col gap-2 bg-base-200 row-span-2">
         {layouts && (
           <div className="col-start-3 row-start-1 row-end-2">
@@ -512,10 +679,11 @@ export default function Keyboard() {
             />
           </div>
         )}
-
-        {keymap && (
-          <div className="col-start-1 row-start-1 row-end-2">
-            <LayerPicker
+      </div>
+      {layouts && keymap && behaviors && (
+        <div className="relative col-start-2 row-start-1 flex h-full min-h-0 min-w-0 flex-col">
+          {!keyTesterActive && (
+            <LayerBar
               layers={keymap.layers}
               selectedLayerIndex={selectedLayerIndex}
               onLayerClicked={setSelectedLayerIndex}
@@ -526,50 +694,169 @@ export default function Keyboard() {
               onRemoveClicked={removeLayer}
               onLayerNameChanged={changeLayerName}
             />
-          </div>
-        )}
-      </div>
-      {layouts && keymap && behaviors && (
-        <div className="p-2 col-start-2 row-start-1 grid items-center justify-center relative min-w-0">
-          <KeymapComp
-            keymap={keymap}
-            layout={layouts[selectedPhysicalLayoutIndex]}
-            behaviors={behaviors}
-            scale={keymapScale}
-            selectedLayerIndex={selectedLayerIndex}
-            selectedKeyPosition={selectedKeyPosition}
-            onKeyPositionClicked={setSelectedKeyPosition}
-          />
-          <select
-            className="absolute top-2 right-2 h-8 rounded px-2"
-            value={keymapScale}
-            onChange={(e) => {
-              const value = deserializeLayoutZoom(e.target.value);
-              setKeymapScale(value);
-            }}
+          )}
+          <div className="relative min-h-0 flex-1 p-2">
+          {keymapView === "3d" ? (
+            <div className="absolute inset-2">
+              <Keymap3D
+                keymap={keymap}
+                layout={layouts[selectedPhysicalLayoutIndex]}
+                behaviors={behaviors}
+                scale={keymapScale3d}
+                selectedLayerIndex={selectedLayerIndex}
+                selectedKeyPosition={
+                  keyTesterActive ? undefined : selectedKeyPosition
+                }
+                onKeyPositionClicked={
+                  keyTesterActive ? () => undefined : handleKeyPositionClicked
+                }
+                onBackgroundClicked={
+                  keyTesterActive ? undefined : clearSelectedKeyPosition
+                }
+                theme={keycapTheme}
+                getKeyTestState={
+                  keyTesterActive ? stateForPosition : undefined
+                }
+                tiltPitch={tiltPitch}
+                tiltYaw={tiltYaw}
+                onTiltChange={(pitch, yaw) => {
+                  setTiltPitch(pitch);
+                  setTiltYaw(yaw);
+                }}
+                onResetTilt={() => {
+                  setTiltPitch(DEFAULT_TILT_PITCH);
+                  setTiltYaw(DEFAULT_TILT_YAW);
+                }}
+              />
+            </div>
+          ) : (
+            <div
+              className="grid h-full items-center justify-center"
+              onClick={clearSelectedKeyPosition}
+            >
+              <KeymapComp
+                keymap={keymap}
+                layout={layouts[selectedPhysicalLayoutIndex]}
+                behaviors={behaviors}
+                scale={keymapScale}
+                selectedLayerIndex={selectedLayerIndex}
+                selectedKeyPosition={
+                  keyTesterActive ? undefined : selectedKeyPosition
+                }
+                onKeyPositionClicked={
+                  keyTesterActive ? () => undefined : handleKeyPositionClicked
+                }
+                theme={keycapTheme}
+                getKeyTestState={
+                  keyTesterActive ? stateForPosition : undefined
+                }
+              />
+            </div>
+          )}
+          <div
+            className="absolute right-2 top-2 flex gap-2"
+            onClick={(event) => event.stopPropagation()}
           >
-            <option value="auto">Auto</option>
-            <option value={0.25}>25%</option>
-            <option value={0.5}>50%</option>
-            <option value={0.75}>75%</option>
-            <option value={1}>100%</option>
-            <option value={1.25}>125%</option>
-            <option value={1.5}>150%</option>
-            <option value={2}>200%</option>
-          </select>
+            <select
+              className="h-8 rounded px-2"
+              value={keycapTheme}
+              onChange={(e) => {
+                setKeycapTheme(deserializeKeycapTheme(e.target.value));
+              }}
+            >
+              {KEYCAP_THEME_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {formatKeycapThemeName(name)}
+                </option>
+              ))}
+            </select>
+            <button
+              className={`h-8 rounded px-2 ${
+                keyTesterActive ? "bg-primary text-primary-content" : ""
+              }`}
+              onClick={() => setKeyTesterActive((active) => !active)}
+            >
+              {keyTesterActive ? "Configure" : "Key Tester"}
+            </button>
+            {keyTesterActive && (
+              <button
+                className="h-8 rounded px-2"
+                onClick={() => resetKeyTester()}
+              >
+                Reset
+              </button>
+            )}
+            <select
+              className="h-8 rounded px-2"
+              value={keymapView}
+              onChange={(e) => {
+                setKeymapView(deserializeKeymapView(e.target.value));
+              }}
+            >
+              <option value="3d">3D</option>
+              <option value="2d">2D</option>
+            </select>
+            <select
+              className="h-8 rounded px-2"
+              value={keymapView === "3d" ? keymapScale3d : keymapScale}
+              onChange={(e) => {
+                const value = deserializeLayoutZoom(e.target.value);
+                if (keymapView === "3d") {
+                  setKeymapScale3d(value);
+                } else {
+                  setKeymapScale(value);
+                }
+              }}
+            >
+              <option value="auto">Auto</option>
+              <option value={0.25}>25%</option>
+              <option value={0.5}>50%</option>
+              <option value={0.75}>75%</option>
+              <option value={1}>100%</option>
+              <option value={1.25}>125%</option>
+              <option value={1.5}>150%</option>
+              <option value={2}>200%</option>
+            </select>
+          </div>
+          </div>
         </div>
       )}
-      {keymap && selectedBinding && (
-        <div className="p-2 col-start-2 row-start-2 bg-base-200">
-          <BehaviorBindingPicker
-            binding={selectedBinding}
-            behaviors={Object.values(behaviors)}
-            layers={keymap.layers.map(({ id, name }, li) => ({
-              id,
-              name: name || li.toLocaleString(),
-            }))}
-            onBindingChanged={doUpdateBinding}
-          />
+      {keyTesterActive && keymap && (
+        <div className="col-start-2 row-start-2 bg-base-200 p-3">
+          <p>Press keys on your keyboard. Tested keys stay highlighted.</p>
+          <p>
+            Last key: {lastKeyLabel || "—"} · Tested: {testedCount}
+          </p>
+        </div>
+      )}
+      {keymap && !keyTesterActive && (
+        <div className="col-start-2 row-start-2 flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden bg-base-200 p-2">
+          {selectedBinding && (
+            <BehaviorBindingPicker
+              binding={selectedBinding}
+              behaviors={Object.values(behaviors)}
+              layers={layerOptions}
+              onBindingChanged={handleBindingPickerChanged}
+            />
+          )}
+          <div className="min-h-0 flex-1 overflow-hidden">
+            {pendingBehavior ? (
+              <BindingParameterStep
+                behavior={pendingBehavior}
+                layers={layerOptions}
+                onConfirm={(binding) => {
+                  void assignBinding(binding);
+                }}
+                onCancel={() => setPendingBehavior(undefined)}
+              />
+            ) : (
+              <KeycodePalette
+                catalog={paletteCatalog}
+                disabled={selectedKeyPosition === undefined}
+                onSelect={handlePaletteSelect}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

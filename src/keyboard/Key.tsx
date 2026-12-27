@@ -1,5 +1,13 @@
 import { PropsWithChildren } from "react";
-import BehaviorShortNames from "./behavior-short-names.json";
+import { shortenHeader } from "./keyLabels";
+import {
+  classifyKeyRole,
+  getKeycapTheme,
+  roleColors,
+  selectedKeyColors,
+  type KeycapTheme,
+} from "./keycapThemes";
+import { testColorsForState, type KeyTestState } from "./keyTester";
 
 interface KeyProps {
   selected?: boolean;
@@ -7,31 +15,11 @@ interface KeyProps {
   height: number;
   oneU: number;
   header?: string;
+  hidUsage?: number;
+  behaviorName?: string;
+  theme?: KeycapTheme | string;
+  testState?: KeyTestState;
   onClick?: () => void;
-}
-
-interface BehaviorShortName {
-  short?: string;
-}
-
-const MAX_HEADER_LENGTH = 9;
-const shortNames: Record<string, BehaviorShortName> = BehaviorShortNames;
-
-const shortenHeader = (header: string | undefined) => {
-  if(typeof header === "undefined"){
-    return "";
-  }
-  // Empty string is a valid header for behaviors where we don't want to see a header, which is falsy
-  // So we use an undefined check here
-  if(typeof shortNames[header]?.short !== "undefined"){
-    return shortNames[header].short;
-  } else if(header.length > MAX_HEADER_LENGTH){
-    const words = header.split(/[\s,-]+/);
-    const lettersPerWord = Math.trunc(MAX_HEADER_LENGTH / words.length);
-    return words.map((word) => (word.substring(0,lettersPerWord))).join("");
-  } else {
-    return header;
-  }
 }
 
 export const Key = ({
@@ -40,23 +28,62 @@ export const Key = ({
   height,
   oneU,
   header,
+  hidUsage,
+  behaviorName,
+  theme,
+  testState,
   onClick,
   children,
 }: PropsWithChildren<KeyProps>) => {
   const pixelWidth = width * oneU - 2;
   const pixelHeight = height * oneU - 2;
+  const resolvedTheme =
+    typeof theme === "string" ? getKeycapTheme(theme) : theme;
+  const role = classifyKeyRole(hidUsage, behaviorName || header);
+  const testColors = testColorsForState(testState);
+  const colors = testColors
+    ? testColors
+    : resolvedTheme
+      ? selected
+        ? selectedKeyColors(resolvedTheme, role)
+        : roleColors(resolvedTheme, role)
+      : undefined;
+  const testing = typeof testState === "string";
+  const hoverClass = testing
+    ? ""
+    : "hover:scale-125 hover:shadow-xl hover:ring-1 hover:ring-gray-300";
+  const colorClass = colors
+    ? testing || selected
+      ? ""
+      : "hover:brightness-110"
+    : selected
+      ? "bg-primary text-primary-content"
+      : "bg-base-100 text-base-content";
 
   return (
     <button
-      className={`group rounded relative flex justify-center items-center cursor-pointer transition-all hover:shadow-xl hover:ring-1 hover:ring-gray-300 hover:scale-125 ${selected ? "bg-primary text-primary-content" : "bg-base-100 text-base-content"
-        }`}
+      className={`group relative flex cursor-pointer items-center justify-center rounded transition-all ${hoverClass} ${colorClass}`}
       style={{
         width: `${pixelWidth}px`,
         height: `${pixelHeight}px`,
+        backgroundColor: colors?.c,
+        color: colors?.t,
       }}
+      data-test-state={testState}
       onClick={onClick}
     >
-      <div className={`absolute text-xs ${selected ? "text-primary-content" : "z1text-base-content"} opacity-80 top-1 text-nowrap left-1/2 font-light -translate-x-1/2 text-center`}>{shortenHeader(header)}</div>
+      <div
+        className={`absolute left-1/2 top-1 -translate-x-1/2 text-nowrap text-center text-xs font-light opacity-80 ${
+          colors
+            ? ""
+            : selected
+              ? "text-primary-content"
+              : "z1text-base-content"
+        }`}
+        style={colors ? { color: colors.t } : undefined}
+      >
+        {shortenHeader(header)}
+      </div>
       {children}
     </button>
   );
