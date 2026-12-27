@@ -14,6 +14,26 @@ html {
   color-scheme: light dark;
 }
 
+html.light {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.light,
+html.dark {
+  background-color: light-dark(#f2f2f2, #191e24);
+  color: light-dark(#1f2937, #a6adbb);
+}
+
+html.light body,
+html.dark body {
+  background-color: inherit;
+  color: inherit;
+}
+
 #root {
   height: 100%;
   width: 100%;

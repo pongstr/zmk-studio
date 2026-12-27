@@ -1,23 +1,23 @@
-import '../src/index.css'
+import "../src/index.css";
 
-import type { Preview } from '@storybook/react'
-import { themes } from '@storybook/theming'
-import { withThemeByClassName } from '@storybook/addon-themes'
+import type { Preview } from "@storybook/react-vite";
+import { themes } from "storybook/theming";
+import { withThemeByClassName } from "@storybook/addon-themes";
 
 const preview: Preview = {
   globalTypes: {
     theme: {
-      description: 'Global theme for components',
+      description: "Global theme for components",
       toolbar: {
-        title: 'Theme',
-        icon: 'switchalt',
-        items: ['light', 'dark'],
+        title: "Theme",
+        icon: "switchalt",
+        items: ["light", "dark"],
         dynamicTitle: true,
       },
     },
   },
   initialGlobals: {
-    theme: 'dark',
+    theme: "dark",
   },
   parameters: {
     docs: {
@@ -34,12 +34,12 @@ const preview: Preview = {
   decorators: [
     withThemeByClassName({
       themes: {
-        light: 'light',
-        dark: 'dark',
+        light: "light",
+        dark: "dark",
       },
-      defaultTheme: 'dark',
+      defaultTheme: "dark",
     }),
   ],
-}
+};
 
-export default preview
+export default preview;

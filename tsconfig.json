@@ -18,7 +18,8 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "types": ["w3c-web-serial", "web-bluetooth"]
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]
