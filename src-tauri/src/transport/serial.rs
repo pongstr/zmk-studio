@@ -35,7 +35,9 @@ pub async fn serial_connect(
                 let mut buffer = vec![0; READ_BUF_SIZE];
                 while let Ok(size) = reader.read(&mut buffer).await {
                     if size > 0 {
-                        app_handle.emit("connection_data", &buffer[..size]);
+                        if let Err(e) = app_handle.emit("connection_data", &buffer[..size]) {
+                            println!("ERROR RAISING! {:?}", e);
+                        }
                     } else {
                         break;
                     }
@@ -44,7 +46,9 @@ pub async fn serial_connect(
                 let state = app_handle.state::<super::commands::ActiveConnection>();
                 *state.conn.lock().await = None;
 
-                app_handle.emit("connection_disconnected", ());
+                if let Err(e) = app_handle.emit("connection_disconnected", ()) {
+                    println!("ERROR RAISING! {:?}", e);
+                }
             });
 
             tauri::async_runtime::spawn(async move {
